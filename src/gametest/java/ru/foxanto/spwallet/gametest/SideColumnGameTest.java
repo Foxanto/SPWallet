@@ -16,13 +16,14 @@ public class SideColumnGameTest implements FabricClientGameTest {
 
     @Override
     public void runTest(ClientGameTestContext context) {
+        if (ru.foxanto.spwallet.util.DebugData.showcase()) return;
         try (TestSingleplayerContext world = context.worldBuilder().create()) {
             world.getClientWorld().waitForChunksRender();
             context.runOnClient(client -> SPWalletConfig.get().sidePanelCollapsed = false);
 
             context.setScreen(() -> new WalletScreen(SPServer.SP));
             context.waitTicks(10);
-            Ui.click(context, Ui.text("»"), "the arrow that hides the side column");
+            Ui.click(context, Ui.text(ru.foxanto.spwallet.gui.Icons.RIGHT), "the arrow that hides the side column");
             expect(context.computeOnClient(client -> SPWalletConfig.get().sidePanelCollapsed),
                     "the arrow should have hidden the side column");
             context.takeScreenshot("spwallet_wallet_side_hidden");
@@ -30,7 +31,7 @@ public class SideColumnGameTest implements FabricClientGameTest {
             // Remembered: a new wallet opens without it too.
             context.setScreen(() -> new WalletScreen(SPServer.SP));
             context.waitTicks(10);
-            Ui.click(context, Ui.text("«"), "the arrow that shows the side column");
+            Ui.click(context, Ui.text(ru.foxanto.spwallet.gui.Icons.LEFT), "the arrow that shows the side column");
             expect(!context.computeOnClient(client -> SPWalletConfig.get().sidePanelCollapsed),
                     "the arrow should have shown the side column again");
             context.takeScreenshot("spwallet_wallet_side_shown");

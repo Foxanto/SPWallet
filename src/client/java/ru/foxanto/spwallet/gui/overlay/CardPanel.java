@@ -25,6 +25,7 @@ import java.util.List;
 public final class CardPanel {
     public static final int PADDING = 4;
     private static final int STRIP_WIDTH = 2;
+    private static final int CHIP_WIDTH = 10;
     private static final int STRIP_GAP = 4;
     private static final int ROW_HEIGHT = 9;
     private static final int ROW_GAP = 3;
@@ -86,7 +87,7 @@ public final class CardPanel {
             right = Math.max(right, font.width(balance(row)));
         }
 
-        int content = favouriteWidth(font, style) + STRIP_WIDTH + STRIP_GAP + left + COLUMN_GAP + right;
+        int content = favouriteWidth(font, style) + stripWidth(style) + STRIP_GAP + left + COLUMN_GAP + right;
 
         if (style.header() != null) {
             content = Math.max(content, font.width(style.header()) + COLUMN_GAP + style.headerReserve());
@@ -139,8 +140,9 @@ public final class CardPanel {
         if (style.hud()) {
             graphics.fill(x, y, x + width, y + height, HUD_BACKGROUND);
         } else {
-            graphics.fill(x, y, x + width, y + height, EssentialColors.hudBackground());
-            graphics.renderOutline(x, y, width, height, EssentialColors.border());
+            // In the wallet's look: a rounded panel of the theme's background (or gradient) with a thin edge.
+            EssentialColors.fillPanel(graphics, x, y, width, height, 4);
+            ru.foxanto.spwallet.gui.Shapes.roundedOutline(graphics, x, y, width, height, 4, EssentialColors.modalOutline());
         }
 
         int top = y + PADDING;
@@ -158,12 +160,12 @@ public final class CardPanel {
             boolean hovered = style.favourites() && rowBounds.contains(mouseX, mouseY);
 
             if (hovered) {
-                graphics.fill(rowBounds.x(), rowBounds.y(), rowBounds.x() + rowBounds.width(),
-                        rowBounds.y() + rowBounds.height(), EssentialColors.rowHover());
+                ru.foxanto.spwallet.gui.Shapes.rounded(graphics, rowBounds.x() - 1, rowBounds.y() - 1,
+                        rowBounds.width() + 2, rowBounds.height() + 2, 2, EssentialColors.rowHover());
             }
 
             if (style.favourites()) {
-                String mark = row.favourite() ? FAVOURITE : NOT_FAVOURITE;
+                String mark = row.favourite() ? ru.foxanto.spwallet.gui.Icons.STAR : ru.foxanto.spwallet.gui.Icons.STAR_OFF;
                 int color = row.favourite()
                         ? EssentialColors.tabTextSelected()
                         : hovered ? EssentialColors.tabTextHovered() : EssentialColors.cardBalance();
@@ -172,9 +174,15 @@ public final class CardPanel {
             }
 
             int color = row.color() == null ? EssentialColors.modalOutline() : row.color();
-            graphics.fill(left, top - 1, left + STRIP_WIDTH, top + ROW_HEIGHT, color);
+            if (style.hud()) {
+                graphics.fill(left, top - 1, left + STRIP_WIDTH, top + ROW_HEIGHT, color);
+            } else {
+                // A tiny bank card in the card's colour, like the stack in the wallet.
+                ru.foxanto.spwallet.gui.Shapes.rounded(graphics, left, top, CHIP_WIDTH, 7, 2, color);
+                graphics.fill(left + 2, top + 2, left + CHIP_WIDTH - 2, top + 3, 0x55FFFFFF);
+            }
 
-            graphics.drawString(font, label(row, style), left + STRIP_WIDTH + STRIP_GAP, top,
+            graphics.drawString(font, label(row, style), left + stripWidth(style) + STRIP_GAP, top,
                     style.hud() ? HUD_TEXT : EssentialColors.modalText(), !style.hud() && EssentialColors.textShadow());
 
             Component balance = balance(row);
@@ -198,6 +206,11 @@ public final class CardPanel {
         }
 
         return bounds;
+    }
+
+    /** The colour mark in front of a card: a strip on the HUD, a mini card by the inventory. */
+    private static int stripWidth(Style style) {
+        return style.hud() ? STRIP_WIDTH : CHIP_WIDTH;
     }
 
     private static int statusWidth(Font font, Component status) {

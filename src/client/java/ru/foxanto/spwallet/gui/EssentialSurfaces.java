@@ -23,6 +23,6 @@ public final class EssentialSurfaces {
         var light = SPWallet.id("light/panel/" + name);
 
         return (context, component) ->
-                NinePatchTexture.draw(EssentialColors.light() ? light : dark, context, component);
+                NinePatchTexture.draw(EssentialColors.lightChrome() ? light : dark, context, component);
     }
 }

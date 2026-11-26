@@ -8,6 +8,9 @@ import net.fabricmc.loader.api.FabricLoader;
 import ru.foxanto.spwallet.SPWallet;
 import ru.foxanto.spwallet.util.PaymentSound;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class SPWalletConfig {
     public static final ConfigClassHandler<SPWalletConfig> HANDLER = ConfigClassHandler.createBuilder(SPWalletConfig.class)
             .id(SPWallet.id("config"))
@@ -135,6 +138,20 @@ public class SPWalletConfig {
     @SerialEntry
     public Theme theme = Theme.DARK;
 
+    /**
+     * The stops of the gradient theme, top to bottom: a colour and where along the screen it sits,
+     * from 0 to 1. At least two are needed; the editor keeps it that way.
+     */
+    @SerialEntry
+    public List<GradientStop> gradientStops = new ArrayList<>(List.of(
+            new GradientStop("#1B2A4A", 0F),
+            new GradientStop("#6A2C70", 0.55F),
+            new GradientStop("#B83B5E", 1F)));
+
+    /** The colour of the text in the gradient theme, as {@code #RRGGBB}. */
+    @SerialEntry
+    public String gradientTextColor = "#FFFFFF";
+
     /** How card balances and transfer amounts are written: in stacks of 64 (the default) or as one number. */
     @SerialEntry
     public AmountFormat cardAmountFormat = AmountFormat.STACKS;
@@ -218,5 +235,20 @@ public class SPWalletConfig {
 
     public static void load() {
         HANDLER.load();
+    }
+
+    /** One colour of the gradient theme and where it sits. */
+    public static class GradientStop {
+        /** {@code #RRGGBB}. */
+        public String color = "#FFFFFF";
+        /** Where along the screen the colour sits, 0 at the top and 1 at the bottom. */
+        public float position = 0;
+
+        public GradientStop() {}
+
+        public GradientStop(String color, float position) {
+            this.color = color;
+            this.position = position;
+        }
     }
 }

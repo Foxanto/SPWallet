@@ -20,6 +20,7 @@ public class AmountGameTest implements FabricClientGameTest {
 
     @Override
     public void runTest(ClientGameTestContext context) {
+        if (ru.foxanto.spwallet.util.DebugData.showcase()) return;
         checkParse();
 
         try (TestSingleplayerContext world = context.worldBuilder().create()) {

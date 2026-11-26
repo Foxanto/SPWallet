@@ -30,6 +30,7 @@ public class TemplateGameTest implements FabricClientGameTest {
 
     @Override
     public void runTest(ClientGameTestContext context) {
+        if (ru.foxanto.spwallet.util.DebugData.showcase()) return;
         checkTemplates();
         checkRecent();
 
@@ -51,7 +52,7 @@ public class TemplateGameTest implements FabricClientGameTest {
             context.waitTicks(10);
             // The side column opens on whichever tab was open last, which the journal test left on
             // the log.
-            Ui.click(context, Ui.text("Quick"), "the Quick tab");
+            Ui.click(context, Ui.text(ru.foxanto.spwallet.gui.Icons.PERSON), "the Quick tab");
             context.takeScreenshot("spwallet_wallet_quick");
 
             // One click on a template fills in the whole form, the player's card looked up included.

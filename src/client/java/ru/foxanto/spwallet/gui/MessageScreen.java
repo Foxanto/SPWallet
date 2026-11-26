@@ -50,8 +50,7 @@ public class MessageScreen extends EssentialScreen {
                                         .horizontalSizing(Sizing.fill(100)))
                                 .gap(18)
                                 .margins(Insets.of(17)))
-                        .surface(Surface.flat(EssentialColors.background())
-                                .and(Surface.outline(EssentialColors.modalOutline()))))
+                        .surface(EssentialColors.panelSurface(0)))
                 .horizontalAlignment(HorizontalAlignment.CENTER)
                 .verticalAlignment(VerticalAlignment.CENTER)
                 .surface(Surface.VANILLA_TRANSLUCENT);

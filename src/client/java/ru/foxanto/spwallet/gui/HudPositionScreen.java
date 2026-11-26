@@ -161,9 +161,9 @@ public class HudPositionScreen extends Screen {
         // Above the middle of the screen: clear of the corners the elements start in and of the
         // hotbar, which the game still draws behind this screen.
         graphics.drawCenteredString(this.font, this.title, this.width / 2, this.height / 2 - 40,
-                EssentialColors.screenTitle());
+                EssentialColors.onDimText());
         graphics.drawCenteredString(this.font, Component.translatable("gui.spwallet.description.hud_position"),
-                this.width / 2, this.height / 2 - 26, EssentialColors.tabText());
+                this.width / 2, this.height / 2 - 26, EssentialColors.onDimMuted());
 
         Element hovered = this.dragging != null ? this.dragging : this.at(mouseX, mouseY);
 
@@ -182,7 +182,7 @@ public class HudPositionScreen extends Screen {
     @Override
     public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
         // Only dimmed, not blurred: the point is to see where the elements land against the game.
-        graphics.fill(0, 0, this.width, this.height, 0x66000000);
+        graphics.fill(0, 0, this.width, this.height, EssentialColors.softDim());
     }
 
     @Override

@@ -91,7 +91,7 @@ public class EssentialButton extends ButtonComponent {
         }
 
         private Identifier texture(boolean active, boolean hovered) {
-            Textures textures = EssentialColors.light() ? this.light : this.dark;
+            Textures textures = EssentialColors.lightChrome() ? this.light : this.dark;
 
             if (!active) {
                 return textures.disabled();

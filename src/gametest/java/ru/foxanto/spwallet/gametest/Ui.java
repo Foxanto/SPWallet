@@ -21,10 +21,20 @@ import java.util.function.Predicate;
 final class Ui {
     private Ui() {}
 
-    /** A label, a button or a transparent button showing exactly {@code text}. */
+    /**
+     * A label, a button or a transparent button showing exactly {@code text}, give or take the
+     * mod's icon in front of it.
+     */
     static Predicate<UIComponent> text(String text) {
-        return component -> (component instanceof LabelComponent label && label.text().getString().equals(text))
-                || (component instanceof ButtonComponent button && button.getMessage().getString().equals(text));
+        return component -> (component instanceof LabelComponent label && bare(label.text().getString()).equals(text))
+                || (component instanceof ButtonComponent button && bare(button.getMessage().getString()).equals(text));
+    }
+
+    /** The text without a leading icon from the Private Use Area and the space after it. */
+    static String bare(String text) {
+        char first = text.isEmpty() ? 0 : text.charAt(0);
+        boolean icon = first >= 0xE000 && first <= 0xF8FF;
+        return text.length() > 2 && icon && text.charAt(1) == ' ' ? text.substring(2) : text;
     }
 
     static UIComponent find(Minecraft client, Predicate<UIComponent> wanted) {
@@ -50,6 +60,38 @@ final class Ui {
 
     static boolean exists(ClientGameTestContext context, Predicate<UIComponent> wanted) {
         return context.computeOnClient(client -> find(client, wanted) != null);
+    }
+
+    /**
+     * The first label of the open screen whose text is still a translation key, which is what a
+     * missing lang entry looks like; {@code null} when every label resolved.
+     */
+    static String rawKey(Minecraft client) {
+        if (!(client.screen instanceof BaseOwoScreen<?> screen)) {
+            return null;
+        }
+
+        try {
+            Field field = BaseOwoScreen.class.getDeclaredField("uiAdapter");
+            field.setAccessible(true);
+            OwoUIAdapter<?> adapter = (OwoUIAdapter<?>) field.get(screen);
+            AtomicReference<String> found = new AtomicReference<>();
+            adapter.rootComponent.forEachDescendant(component -> {
+                if (found.get() != null || !(component instanceof LabelComponent label)) {
+                    return;
+                }
+
+                String text = label.text().getString();
+
+                if (text.startsWith("config.spwallet.") || text.startsWith("gui.spwallet.")
+                        || text.startsWith("modmenu.")) {
+                    found.set(text);
+                }
+            });
+            return found.get();
+        } catch (ReflectiveOperationException error) {
+            throw new AssertionError(error);
+        }
     }
 
     /** Scrolls the first matching component into view and clicks its middle. */

@@ -34,6 +34,7 @@ public class SoundGameTest implements FabricClientGameTest {
 
     @Override
     public void runTest(ClientGameTestContext context) {
+        if (ru.foxanto.spwallet.util.DebugData.showcase()) return;
         Path folder = PaymentSound.folder();
         writeTestFiles(folder);
 

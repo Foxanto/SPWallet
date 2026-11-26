@@ -32,9 +32,9 @@ import static net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.lit
  */
 public final class SPConnect {
     private static final List<ConnectDto.OrgInfo> DEBUG_ORGS = List.of(
-            new ConnectDto.OrgInfo("debug-guides", "Гиды", "Покажут город и помогут с первым домом", "#3BA55C", 30, 0),
-            new ConnectDto.OrgInfo("debug-fbi", "ФБР", "Грифер, вор или мошенник рядом", "#ED4245", 30, 754),
-            new ConnectDto.OrgInfo("debug-bank", "Банкиры", "Обмен АР, кредиты и открытие карт", "#FAA61A", 15, 0));
+            new ConnectDto.OrgInfo("debug-guides", "Гиды", "Покажут город и помогут с первым домом", "#3BA55C", null, 30, 0),
+            new ConnectDto.OrgInfo("debug-fbi", "ФБР", "Грифер, вор или мошенник рядом", "#ED4245", null, 30, 754),
+            new ConnectDto.OrgInfo("debug-bank", "Банкиры", "Обмен АР, кредиты и открытие карт", "#FAA61A", null, 15, 0));
 
     /** В режиме отладки: свои вызовы, которые можно оценить и отменить, не трогая сайт. */
     private static final List<ConnectDto.MyCall> DEBUG_CALLS = new java.util.ArrayList<>(List.of(
@@ -58,6 +58,14 @@ public final class SPConnect {
     private static volatile ConnectDto.@org.jetbrains.annotations.Nullable CallInfo pendingRating;
     /** Вызовы, которые игрок завершил сам: о них не нужна карточка «оцените». */
     private static final java.util.Set<String> CLOSED_BY_ME = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
+    private static final List<ConnectDto.Zone> DEBUG_ZONES = List.of(
+            new ConnectDto.Zone(1, "Спавн", "Центр города", "minecraft:overworld", 0, 64, 0, "#4fd1c5",
+                    new ConnectDto.Area(-40, -40, 40, 40), null),
+            new ConnectDto.Zone(2, "Рынок", "Торговые ряды", "minecraft:overworld", 180, 70, -60, "#f0b429",
+                    new ConnectDto.Area(150, -90, 210, -30), null),
+            new ConnectDto.Zone(3, "Порт", "", "minecraft:overworld", -400, 63, 220, "#5865f2",
+                    new ConnectDto.Area(-450, 180, -350, 260), null));
 
     private static final boolean LEGACY = FabricLoader.getInstance().isModLoaded("spconnect");
 
@@ -115,8 +123,24 @@ public final class SPConnect {
     }
 
     /** Вызывает организацию туда, где игрок стоит сейчас. */
+    /** Зоны SPTour этого сервера — места встречи. В режиме отладки — выдуманные. */
+    public static CompletableFuture<List<ConnectDto.Zone>> zones(ConnectDto.ServerInfo server) {
+        if (DebugData.enabled()) {
+            return CompletableFuture.completedFuture(DEBUG_ZONES);
+        }
+
+        return ConnectApi.get().get("/api/mod/zones?server=" + server.id(),
+                new TypeToken<List<ConnectDto.Zone>>() {}.getType());
+    }
+
+    /**
+     * Вызывает организацию туда, где игрок стоит сейчас.
+     *
+     * @param zoneId зона SPTour — место встречи, или null, если встречаться по координатам
+     */
     public static CompletableFuture<ConnectDto.CreateCallResult> call(ConnectDto.ServerInfo server,
-                                                                      ConnectDto.OrgInfo org, String message) {
+                                                                      ConnectDto.OrgInfo org, String message,
+                                                                      @Nullable Integer zoneId) {
         LocalPlayer player = Minecraft.getInstance().player;
 
         if (player == null) {
@@ -130,7 +154,7 @@ public final class SPConnect {
         BlockPos pos = player.blockPosition();
         String dimension = player.level().dimension().identifier().toString();
         var request = new ConnectDto.CreateCallRequest(org.id(), server.id(), dimension,
-                pos.getX(), pos.getY(), pos.getZ(), message);
+                pos.getX(), pos.getY(), pos.getZ(), message, zoneId);
         return ConnectApi.get().post("/api/mod/calls", request, ConnectDto.CreateCallResult.class);
     }
 

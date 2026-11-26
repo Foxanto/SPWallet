@@ -195,11 +195,17 @@ public final class CallHud {
         g.fill(x + PADDING, y + PADDING - 1, x + PADDING + STRIP, y + height - PADDING + 1, orgColor(call));
 
         String headOf = entry.kind() == Kind.INCOMING ? call.caller().name() : call.acceptedBy();
+        String headUuid = entry.kind() == Kind.INCOMING ? call.caller().uuid() : call.acceptedByUuid();
         int headX = x + PADDING + STRIP + 4;
-        if (headOf != null) PlayerSkins.drawHead(g, headOf, headX, y + PADDING, HEAD);
+        if (headOf != null) PlayerSkins.drawHead(g, headOf, headUuid, headX, y + PADDING, HEAD);
 
         int textX = headX + HEAD + 5;
         int top = y + PADDING;
+        // Иконка организации в правом верхнем углу карточки.
+        if (call.org() != null) {
+            ru.foxanto.spwallet.gui.component.OrgIconView.draw(g, call.org().icon(), orgColor(call) & 0xFFFFFF,
+                    call.org().name(), x + width - PADDING - 11, y + PADDING, 11);
+        }
         for (Component line : lines(font, entry, width - (textX - x) - PADDING)) {
             g.drawString(font, line, textX, top, CardPanel.HUD_TEXT, false);
             top += LINE;
@@ -233,6 +239,12 @@ public final class CallHud {
             case INCOMING -> {
                 lines.add(Component.literal(org).withColor(orgColor(call))
                         .append(Component.literal(" · " + call.caller().name()).withColor(CardPanel.HUD_TEXT)));
+                // The meeting place, if the caller picked a zone, then where they stand.
+                if (call.zone() != null) {
+                    lines.add(Component.literal("📍 " + call.zone().name()).withColor(GREEN)
+                            .append(Component.literal(" " + call.zone().x() + " " + call.zone().y() + " " + call.zone().z())
+                                    .withColor(CardPanel.HUD_DIM)));
+                }
                 lines.add(Component.literal(coords(call)).withColor(CardPanel.HUD_DIM));
                 if (call.message() != null && !call.message().isBlank()) {
                     lines.add(Component.literal(font.plainSubstrByWidth("«" + call.message() + "»", room))

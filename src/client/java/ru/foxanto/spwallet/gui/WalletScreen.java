@@ -33,8 +33,8 @@ import ru.foxanto.spwallet.api.Transaction;
 import ru.foxanto.spwallet.client.SPWalletClient;
 import ru.foxanto.spwallet.storage.HistoryStorage;
 import ru.foxanto.spwallet.storage.TemplateStorage;
-import ru.foxanto.spwallet.config.ConfigScreen;
 import ru.foxanto.spwallet.config.SPWalletConfig;
+import ru.foxanto.spwallet.config.SettingsScreen;
 import ru.foxanto.spwallet.gui.component.BankCard;
 import ru.foxanto.spwallet.gui.component.EssentialButton;
 import ru.foxanto.spwallet.gui.component.EssentialScrollContainer;
@@ -114,6 +114,8 @@ public class WalletScreen extends EssentialScreen {
     /** The receiver's cards, once the nickname is looked up. */
     private TargetPicker playerCards;
     private SkinView skin;
+    /** The nickname the last lookup found a player for, whose skin is shown. */
+    private @Nullable String foundPlayer;
     /** What is known about the receiver: cards, whether online, earlier transfers. */
     private FlowLayout info;
     private String shownInfo = "";
@@ -284,8 +286,20 @@ public class WalletScreen extends EssentialScreen {
             this.key = key;
         }
 
-        Component label() {
+        String icon() {
+            return switch (this) {
+                case QUICK -> Icons.PERSON;
+                case HISTORY -> Icons.CLOCK;
+                case CALL -> Icons.PHONE;
+            };
+        }
+
+        Component title() {
             return Component.translatable("gui.spwallet.side." + this.key);
+        }
+
+        Component label() {
+            return Icons.with(this.icon(), this.title());
         }
     }
 
@@ -388,7 +402,7 @@ public class WalletScreen extends EssentialScreen {
             this.revalidate.run();
         });
 
-        this.transferButton = new PillButton(Component.translatable("gui.spwallet.button.send"), PillButton.GREEN,
+        this.transferButton = new PillButton(Icons.with(Icons.SEND, Component.translatable("gui.spwallet.button.send")), PillButton.GREEN,
                 button -> this.transfer());
         this.transferButton.horizontalSizing(Sizing.fixed(110));
         this.transferButton.verticalSizing(Sizing.fixed(18));
@@ -419,12 +433,15 @@ public class WalletScreen extends EssentialScreen {
         int cardWidth = Math.clamp(Math.round(this.width * 0.24F), 96, 132);
         int panelWidth = Math.clamp(Math.round(this.width * 0.44F), 186, 270);
         int sideWidth = Math.clamp(Math.round(this.width * 0.24F), 104, 160);
-        int height = Math.clamp(this.height - 40, 150, 300);
+        // Room is left under the panels for the toolbar in the corner.
+        int height = Math.clamp(this.height - 62, 140, 300);
         boolean compact = this.height < 300;
 
+        // Only the player the lookup actually found: a skin for every half typed name would only
+        // spend Mojang's patience on names nobody has.
         this.skin = new SkinView(Sizing.fixed(compact ? 40 : 56), Sizing.fixed(compact ? 54 : 78), () ->
-                this.mode == TransferMode.NICKNAME && NICKNAME.matcher(this.nicknameBox.value()).matches()
-                        ? this.nicknameBox.value() : null);
+                this.mode == TransferMode.NICKNAME && this.foundPlayer != null
+                        && this.foundPlayer.equalsIgnoreCase(this.nicknameBox.value()) ? this.foundPlayer : null);
         this.info = UIContainers.verticalFlow(Sizing.fill(100), Sizing.content());
         this.info.gap(2);
 
@@ -432,7 +449,8 @@ public class WalletScreen extends EssentialScreen {
         this.rebuildForm();
 
         this.modeTabs = new TabBar<>(List.of(TransferMode.NICKNAME, TransferMode.NUMBER), this.mode,
-                TransferMode::label, selected -> {
+                TransferMode::label, null, EssentialColors.onDimMuted(), EssentialColors.onDimText(),
+                EssentialColors.onDimSelected(), selected -> {
             this.mode = selected;
             this.rebuildForm();
             this.revalidate.run();
@@ -457,8 +475,15 @@ public class WalletScreen extends EssentialScreen {
         this.callScroll = new EssentialScrollContainer(
                 ScrollContainer.ScrollDirection.VERTICAL, Sizing.fill(100), Sizing.fill(100), this.callList);
 
-        TabBar<SideTab> sideTabs = new TabBar<>(List.of(SideTab.values()), this.sideTab,
-                SideTab::label, selected -> {
+        // In a small window only the icons fit, with the name in a tooltip.
+        boolean iconTabs = this.width < 560;
+        // Presentation shots show the wallet on its own, without SPConnect's call tab.
+        List<SideTab> tabs = DebugData.showcase() ? List.of(SideTab.QUICK, SideTab.HISTORY) : List.of(SideTab.values());
+        TabBar<SideTab> sideTabs = new TabBar<>(tabs, this.sideTab,
+                tab -> iconTabs ? Component.literal(tab.icon()) : tab.label(),
+                iconTabs ? SideTab::title : null,
+                EssentialColors.onDimMuted(), EssentialColors.onDimText(), EssentialColors.onDimSelected(),
+                selected -> {
             this.sideTab = selected;
             lastSideTab = selected;
             this.showSideTab();
@@ -514,14 +539,22 @@ public class WalletScreen extends EssentialScreen {
         header.child(UIComponents.label(Component.translatable("gui.spwallet.title.make_transfer"))
                         .color(Color.ofArgb(EssentialColors.screenTitle()))
                         .shadow(EssentialColors.textShadow()))
-                .child(UIComponents.spacer().verticalSizing(Sizing.fixed(0)))
-                .child(this.doNotDisturbButton())
+                .verticalAlignment(VerticalAlignment.CENTER);
+
+        // The icons sit as a small toolbar in the bottom right corner of the screen: beside the
+        // panels there is no room for them in a small window, and the top is taken by the tabs.
+        FlowLayout toolbar = UIContainers.horizontalFlow(Sizing.content(), Sizing.content());
+        toolbar.child(this.doNotDisturbButton())
                 .child(this.callButton)
                 .child(this.statusMark)
                 .child(this.settingsGear)
                 .child(this.sideToggle)
-                .gap(8)
-                .verticalAlignment(VerticalAlignment.CENTER);
+                .gap(9)
+                .padding(Insets.of(5, 5, 7, 7))
+                .verticalAlignment(VerticalAlignment.CENTER)
+                .surface(panelSurface())
+                .positioning(Positioning.relative(100, 100));
+        toolbar.margins(Insets.of(0, 5, 0, 5));
 
         FlowLayout panel = UIContainers.verticalFlow(Sizing.fixed(panelWidth), Sizing.content());
         panel.child(header).child(this.form.margins(Insets.top(compact ? 7 : 10)))
@@ -543,10 +576,11 @@ public class WalletScreen extends EssentialScreen {
 
         rootComponent
                 .child(this.mainRow)
+                .child(toolbar)
                 .horizontalAlignment(HorizontalAlignment.CENTER)
                 .verticalAlignment(VerticalAlignment.CENTER)
                 // The world shows through, dimmed, like the game's own menus over a running game.
-                .surface(Surface.flat(EssentialColors.light() ? 0x66000000 : 0x99000000));
+                .surface(Surface.flat(EssentialColors.screenDim()));
 
         if (this.mode == TransferMode.NICKNAME && this.prefilledTarget != null) {
             this.findPlayerCards();
@@ -555,14 +589,9 @@ public class WalletScreen extends EssentialScreen {
         }
     }
 
-    /** A panel of the wallet: the theme's background with a thin rounded edge. */
+    /** A panel of the wallet: the theme's background (or gradient) with a thin rounded edge. */
     private static Surface panelSurface() {
-        return (context, component) -> {
-            Shapes.rounded(context, component.x(), component.y(), component.width(), component.height(), 6,
-                    EssentialColors.background());
-            Shapes.roundedOutline(context, component.x(), component.y(), component.width(), component.height(), 6,
-                    EssentialColors.modalOutline());
-        };
+        return EssentialColors.panelSurface(6);
     }
 
     /**
@@ -629,7 +658,7 @@ public class WalletScreen extends EssentialScreen {
 
     /** The square under the cards that fetches the cards and balances again. */
     private UIComponent refreshButton() {
-        PillButton button = new PillButton(Component.literal("⟳"), 0xFFE4E4E4, pressed -> {
+        PillButton button = new PillButton(Component.literal(Icons.REFRESH), 0xFFE4E4E4, pressed -> {
                     CardInfoCache.refreshNow(this.server);
                     this.fillCardStack();
                     this.refreshCards();
@@ -655,25 +684,27 @@ public class WalletScreen extends EssentialScreen {
         CardInfoCache.Row row = CardInfoCache.rows(this.server).stream()
                 .filter(r -> r.id().equals(card.id())).findFirst().orElse(null);
 
-        menu.child(this.menuItem(Component.translatable(favourite ? "gui.spwallet.card_menu.unfavourite"
-                : "gui.spwallet.card_menu.favourite"), EssentialColors.modalText(), () -> {
+        menu.child(this.menuItem(Icons.with(favourite ? Icons.STAR_OFF : Icons.STAR,
+                Component.translatable(favourite ? "gui.spwallet.card_menu.unfavourite"
+                        : "gui.spwallet.card_menu.favourite")), EssentialColors.modalText(), () -> {
             SPWalletClient.cards().toggleFavourite(card.id());
             overlay.get().remove();
         }));
-        menu.child(this.menuItem(Component.translatable(notifies ? "gui.spwallet.card_menu.mute"
-                : "gui.spwallet.card_menu.unmute"), EssentialColors.modalText(), () -> {
+        menu.child(this.menuItem(Icons.with(notifies ? Icons.BELL_OFF : Icons.BELL,
+                Component.translatable(notifies ? "gui.spwallet.card_menu.mute"
+                        : "gui.spwallet.card_menu.unmute")), EssentialColors.modalText(), () -> {
             boolean now = SPWalletClient.cards().toggleIncoming(card.id());
             CardInfoCache.incomingToggled(card.id(), now);
             overlay.get().remove();
         }));
         if (row != null && row.number() != null) {
-            menu.child(this.menuItem(Component.translatable("gui.spwallet.card_menu.copy", row.number()),
+            menu.child(this.menuItem(Icons.with(Icons.COPY, Component.translatable("gui.spwallet.card_menu.copy", row.number())),
                     EssentialColors.modalText(), () -> {
                         Minecraft.getInstance().keyboardHandler.setClipboard(row.number());
                         overlay.get().remove();
                     }));
         }
-        menu.child(this.menuItem(Component.translatable("gui.spwallet.card_menu.delete"), EssentialColors.error(), () -> {
+        menu.child(this.menuItem(Icons.with(Icons.TRASH, Component.translatable("gui.spwallet.card_menu.delete")), EssentialColors.error(), () -> {
             overlay.get().remove();
             this.root.child(confirm(Component.translatable("modal.spwallet.delete_card.description").append(card.name() + "?"),
                     20, Component.translatable("gui.spwallet.button.delete"), () -> {
@@ -714,10 +745,10 @@ public class WalletScreen extends EssentialScreen {
 
         this.callButton.positioning(Positioning.layout());
         if (this.callButton instanceof TransparentButton phone) {
-            phone.text(Component.literal(collapsed ? "📞" : ""));
+            phone.text(Component.literal(collapsed ? Icons.PHONE : ""));
         }
 
-        this.sideToggle.text(Component.literal(collapsed ? "«" : "»"));
+        this.sideToggle.text(Component.literal(collapsed ? Icons.LEFT : Icons.RIGHT));
         this.sideToggle.tooltip(Component.translatable(collapsed
                 ? "gui.spwallet.side.show"
                 : "gui.spwallet.side.hide"));
@@ -731,7 +762,7 @@ public class WalletScreen extends EssentialScreen {
 
     /** The arrow at the right of the transfer header, pointing where the side column goes. */
     private TransparentButton sideToggleButton() {
-        TransparentButton button = new TransparentButton(Component.literal("»"),
+        TransparentButton button = new TransparentButton(Component.literal(Icons.RIGHT),
                 EssentialColors.tabText(),
                 EssentialColors.tabTextHovered(),
                 EssentialColors.tabTextHovered(),
@@ -766,7 +797,7 @@ public class WalletScreen extends EssentialScreen {
 
     /** "+ Save" in the quick tab's bar, which saves what the form holds as a template. */
     private UIComponent saveTemplateButton(FlowLayout rootComponent) {
-        TransparentButton button = new TransparentButton(Component.translatable("gui.spwallet.quick.save"),
+        TransparentButton button = new TransparentButton(Icons.with(Icons.PLUS, Component.translatable("gui.spwallet.quick.save")),
                 EssentialColors.tabText(),
                 EssentialColors.tabTextHovered(),
                 EssentialColors.tabTextSelected(),
@@ -843,8 +874,7 @@ public class WalletScreen extends EssentialScreen {
                                 .horizontalAlignment(HorizontalAlignment.CENTER))
                         .gap(12)
                         .margins(Insets.of(17)))
-                .surface(Surface.flat(EssentialColors.background())
-                        .and(Surface.outline(EssentialColors.modalOutline())));
+                .surface(EssentialColors.panelSurface(0));
 
         OverlayContainer<UIComponent> container = UIContainers.overlay(content);
         container.closeOnClick(false);
@@ -954,7 +984,7 @@ public class WalletScreen extends EssentialScreen {
 
     /** The bin at the right end of the journal's tabs, which asks before it forgets anything. */
     private UIComponent clearHistoryButton(FlowLayout rootComponent) {
-        TransparentButton button = new TransparentButton(Component.literal("🗑"),
+        TransparentButton button = new TransparentButton(Component.literal(Icons.TRASH),
                 EssentialColors.cardBalance(),
                 EssentialColors.error(),
                 EssentialColors.error(),
@@ -1009,7 +1039,7 @@ public class WalletScreen extends EssentialScreen {
      * it is on, with how much has come in meanwhile in its tooltip.
      */
     private UIComponent doNotDisturbButton() {
-        TransparentButton button = new TransparentButton(Component.literal("☾"),
+        TransparentButton button = new TransparentButton(Component.literal(Icons.BELL),
                 EssentialColors.tabText(),
                 EssentialColors.tabTextHovered(),
                 EssentialColors.tabTextSelected(),
@@ -1018,6 +1048,7 @@ public class WalletScreen extends EssentialScreen {
         Runnable update = () -> {
             boolean on = SPWalletConfig.get().doNotDisturb;
             button.selected = on;
+            button.text(Component.literal(on ? Icons.BELL_OFF : Icons.BELL));
             button.tooltip(on
                     ? Component.translatable("gui.spwallet.do_not_disturb.tooltip_on",
                             AmountFormat.card(IncomingNotifications.held()))
@@ -1045,7 +1076,7 @@ public class WalletScreen extends EssentialScreen {
 
     /** The gear in the corner of the transfer header, which opens the mod's settings. */
     private UIComponent settingsButton() {
-        TransparentButton button = new TransparentButton(Component.literal("⚙"),
+        TransparentButton button = new TransparentButton(Component.literal(Icons.GEAR),
                 EssentialColors.tabText(),
                 EssentialColors.tabTextHovered(),
                 EssentialColors.tabTextHovered(),
@@ -1062,7 +1093,7 @@ public class WalletScreen extends EssentialScreen {
      * open on the call tab.
      */
     private UIComponent callButton() {
-        TransparentButton button = new TransparentButton(Component.literal("📞"),
+        TransparentButton button = new TransparentButton(Component.literal(Icons.PHONE),
                 EssentialColors.tabText(),
                 EssentialColors.tabTextHovered(),
                 EssentialColors.tabTextHovered(),
@@ -1080,7 +1111,7 @@ public class WalletScreen extends EssentialScreen {
     }
 
     private void openSettings() {
-        this.leaveFor(ConfigScreen::create);
+        this.leaveFor(SettingsScreen::create);
     }
 
     /**
@@ -1137,6 +1168,7 @@ public class WalletScreen extends EssentialScreen {
 
                     this.nicknameBox.textBox.text(target);
                     this.playerCards.show(found, target);
+                    this.foundPlayer = target;
                     this.modeTabs.select(TransferMode.NICKNAME);
                 }, client)
                 .exceptionally(throwable -> {
@@ -1257,6 +1289,7 @@ public class WalletScreen extends EssentialScreen {
                                 EssentialColors.error());
                     } else {
                         this.playerCards.show(found, preferred);
+                        this.foundPlayer = nickname;
                     }
 
                     this.revalidate.run();
@@ -1309,8 +1342,7 @@ public class WalletScreen extends EssentialScreen {
                                 .horizontalAlignment(HorizontalAlignment.CENTER))
                         .gap(18)
                         .margins(Insets.of(17)))
-                .surface(Surface.flat(EssentialColors.background())
-                        .and(Surface.outline(EssentialColors.modalOutline())));
+                .surface(EssentialColors.panelSurface(0));
 
         OverlayContainer<UIComponent> container = UIContainers.overlay(content);
         container.closeOnClick(false);

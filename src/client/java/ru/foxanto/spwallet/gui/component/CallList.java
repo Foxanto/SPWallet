@@ -35,6 +35,8 @@ public class CallList extends FlowLayout {
     private final LabelComponent status;
     private final FlowLayout orgs;
     private final MyCalls mine = new MyCalls();
+    /** Где встречаться: свои координаты или зона SPTour. */
+    private final MeetingPlace place = new MeetingPlace();
     private final FlowLayout aboutMe = UIContainers.verticalFlow(Sizing.fill(100), Sizing.content());
     /** When each organisation can be called again, in {@link System#currentTimeMillis()} terms. */
     private final Map<String, Long> cooldownEnds = new HashMap<>();
@@ -76,6 +78,7 @@ public class CallList extends FlowLayout {
 
         this.child(this.mine)
                 .child(heading(Component.translatable("gui.spwallet.connect.call_heading")))
+                .child(this.place)
                 .child(this.message)
                 .child(this.status)
                 .child(this.orgs)
@@ -86,6 +89,7 @@ public class CallList extends FlowLayout {
         this.setStatus(Component.translatable("gui.spwallet.connect.loading"), EssentialColors.cardBalance());
         this.load();
         this.mine.load(this.server);
+        this.place.load(this.server);
         this.loadAboutMe();
     }
 
@@ -173,6 +177,7 @@ public class CallList extends FlowLayout {
         // The name and the button on one line, the description under them across the whole row.
         FlowLayout row = row(org.color());
         row.child(UIContainers.horizontalFlow(Sizing.fill(100), Sizing.content())
+                .child(new OrgIconView(14, org.icon(), color(org.color()), org.name()))
                 .child(name)
                 .child(button)
                 .gap(4)
@@ -194,7 +199,7 @@ public class CallList extends FlowLayout {
         this.updateButtons();
         this.setStatus(Component.translatable("gui.spwallet.connect.sending"), EssentialColors.cardBalance());
 
-        SPConnect.call(this.server, org, this.message.value().trim())
+        SPConnect.call(this.server, org, this.message.value().trim(), this.place.zoneId())
                 .whenComplete((result, error) -> Minecraft.getInstance().execute(() -> {
                     this.sending = false;
 

@@ -22,19 +22,46 @@ public class TabBar<T> extends FlowLayout {
     private final List<TransparentButton> tabs = new ArrayList<>();
     private final Map<T, TransparentButton> byValue = new HashMap<>();
 
+    private final @org.jetbrains.annotations.Nullable Function<T, Component> tooltips;
+    private final int textColor;
+    private final int hoverColor;
+    private final int selectedColor;
+
     public TabBar(List<T> values, T selected, Function<T, Component> label, Consumer<T> onSelect) {
+        this(values, selected, label, null, onSelect);
+    }
+
+    /** With a tooltip per tab, for tabs that show only an icon. */
+    public TabBar(List<T> values, T selected, Function<T, Component> label,
+                  @org.jetbrains.annotations.Nullable Function<T, Component> tooltips, Consumer<T> onSelect) {
+        this(values, selected, label, tooltips, EssentialColors.tabText(), EssentialColors.tabTextHovered(),
+                EssentialColors.tabTextSelected(), onSelect);
+    }
+
+    /**
+     * With explicit colours, for the tabs that sit outside the panels and are drawn on the dark veil
+     * rather than on a panel of the theme.
+     */
+    public TabBar(List<T> values, T selected, Function<T, Component> label,
+                  @org.jetbrains.annotations.Nullable Function<T, Component> tooltips,
+                  int textColor, int hoverColor, int selectedColor, Consumer<T> onSelect) {
         super(Sizing.content(), Sizing.content(), Algorithm.HORIZONTAL);
+        this.tooltips = tooltips;
+        this.textColor = textColor;
+        this.hoverColor = hoverColor;
+        this.selectedColor = selectedColor;
 
         this.gap(13);
 
         for (T value : values) {
             TransparentButton tab = new TransparentButton(label.apply(value),
-                    EssentialColors.tabText(),
-                    EssentialColors.tabTextHovered(),
-                    EssentialColors.tabTextSelected(),
+                    this.textColor,
+                    this.hoverColor,
+                    this.selectedColor,
                     button -> {});
 
             tab.shadow(EssentialColors.textShadow());
+            if (this.tooltips != null) tab.tooltip(this.tooltips.apply(value));
             tab.selected = value.equals(selected);
 
             tab.onPress(button -> {

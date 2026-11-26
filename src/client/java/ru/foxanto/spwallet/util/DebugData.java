@@ -25,6 +25,25 @@ public final class DebugData {
             SPServer.SP, List.of(SP_MAIN, SP_SAVINGS),
             SPServer.SPM, List.of(SPM_SHOP));
 
+    // For presentation shots (-Dspwallet.showcase): four cards of different colours and balances.
+    private static final Card SHOW_MAIN = new Card("Основная", "show-main", "debug-token");
+    private static final Card SHOW_SAVINGS = new Card("Сбережения", "show-savings", "debug-token");
+    private static final Card SHOW_DONATIONS = new Card("Донаты", "show-donations", "debug-token");
+    private static final Card SHOW_SHOP = new Card("Магазин", "show-shop", "debug-token");
+    private static final List<Card> SHOW_CARDS = List.of(SHOW_MAIN, SHOW_SAVINGS, SHOW_DONATIONS, SHOW_SHOP);
+    private static final Map<String, String> SHOW_NUMBERS = Map.of(
+            SHOW_MAIN.id(), "00042", SHOW_SAVINGS.id(), "87664", SHOW_DONATIONS.id(), "12323", SHOW_SHOP.id(), "00001");
+    private static final Map<String, CardColor> SHOW_COLORS = Map.of(
+            SHOW_MAIN.id(), CardColor.GREEN, SHOW_SAVINGS.id(), CardColor.PURPLE,
+            SHOW_DONATIONS.id(), CardColor.YELLOW, SHOW_SHOP.id(), CardColor.ORANGE);
+    private static final Map<String, Integer> SHOW_BALANCES = Map.of(
+            SHOW_MAIN.id(), 1754, SHOW_SAVINGS.id(), 8730, SHOW_DONATIONS.id(), 123, SHOW_SHOP.id(), 4242);
+
+    /** Presentation shots: other cards, no calls, nothing for tests to rely on. */
+    public static boolean showcase() {
+        return Boolean.getBoolean("spwallet.showcase");
+    }
+
     private static final Map<String, String> NUMBERS = Map.of(
             SP_MAIN.id(), "10001",
             SP_SAVINGS.id(), "10002",
@@ -51,17 +70,23 @@ public final class DebugData {
 
     /** The cards to pretend the player has on {@code server}. */
     public static List<Card> cards(SPServer server) {
+        if (showcase()) return server == SPServer.SP ? SHOW_CARDS : List.of();
         return CARDS.getOrDefault(server, List.of());
     }
 
     /** Card id to card number, for every debug card. */
     public static Map<String, String> numbers() {
-        return NUMBERS;
+        return showcase() ? SHOW_NUMBERS : NUMBERS;
     }
 
     /** The colour of the debug card {@code id}, sent as an index the way the real API does. */
     public static CardColor color(String id) {
-        return COLORS.getOrDefault(id, CardColor.BLUE);
+        return (showcase() ? SHOW_COLORS : COLORS).getOrDefault(id, CardColor.BLUE);
+    }
+
+    /** The balance of the debug card {@code id}. */
+    public static int balance(String id) {
+        return showcase() ? SHOW_BALANCES.getOrDefault(id, BALANCE) : BALANCE;
     }
 
     /** The cards any looked-up nickname is pretended to own. */

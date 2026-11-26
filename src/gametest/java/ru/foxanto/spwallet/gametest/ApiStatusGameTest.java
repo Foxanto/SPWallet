@@ -22,6 +22,7 @@ import ru.foxanto.spwallet.util.SPServer;
 public class ApiStatusGameTest implements FabricClientGameTest {
     @Override
     public void runTest(ClientGameTestContext context) {
+        if (ru.foxanto.spwallet.util.DebugData.showcase()) return;
         context.runOnClient(client -> checkTransitions());
 
         try (TestSingleplayerContext world = context.worldBuilder().create()) {

@@ -30,6 +30,7 @@ import java.util.List;
 public class OverlayGameTest implements FabricClientGameTest {
     @Override
     public void runTest(ClientGameTestContext context) {
+        if (ru.foxanto.spwallet.util.DebugData.showcase()) return;
         try (TestSingleplayerContext world = context.worldBuilder().create()) {
             world.getClientWorld().waitForChunksRender();
             // Lets the stubbed balance requests come back before anything is photographed.

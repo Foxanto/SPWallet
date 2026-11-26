@@ -1,5 +1,8 @@
 package ru.foxanto.spwallet.gui.overlay;
 
+import ru.foxanto.spwallet.gui.Shapes;
+import net.minecraft.network.chat.contents.TranslatableContents;
+import net.minecraft.world.item.Items;
 import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents;
@@ -44,8 +47,11 @@ import java.util.List;
  */
 public final class OrePanel {
     private static final int PADDING = CardPanel.PADDING;
-    private static final int ROW_HEIGHT = 9;
-    private static final int ROW_GAP = 3;
+    /** Rows carry a 16×16 item icon now, so they are as tall as one. */
+    private static final int ROW_HEIGHT = 16;
+    private static final int ROW_GAP = 2;
+    private static final int ICON = 16;
+    private static final int ICON_GAP = 4;
     private static final int COLUMN_GAP = 8;
     /** The header line plus the gap under it, as on the card panel. */
     private static final int HEADER_HEIGHT = 9 + 5;
@@ -118,20 +124,21 @@ public final class OrePanel {
 
         Component title = Component.translatable("gui.spwallet.ore_panel.title");
         // In the inventory the rows are the two kinds of ore; in a container, where the ore lies.
+        // Each row with the thing it is about: the two ores, or the inventory and what is open.
         List<Row> rows = stored == null
                 ? List.of(
-                        new Row(Component.translatable("gui.spwallet.ore_panel.plain"), number(count.ore())),
-                        new Row(Component.translatable("gui.spwallet.ore_panel.deepslate"), number(count.deepslate())))
+                        new Row(Items.DIAMOND_ORE.getDefaultInstance(), Component.translatable("gui.spwallet.ore_panel.plain"), number(count.ore())),
+                        new Row(Items.DEEPSLATE_DIAMOND_ORE.getDefaultInstance(), Component.translatable("gui.spwallet.ore_panel.deepslate"), number(count.deepslate())))
                 : List.of(
-                        new Row(Component.translatable("gui.spwallet.ore_panel.inventory"), number(carried.total())),
-                        new Row(containerLabel(font, screen), number(stored.total())));
-        Row total = new Row(Component.translatable("gui.spwallet.ore_panel.total"),
+                        new Row(Items.PLAYER_HEAD.getDefaultInstance(), Component.translatable("gui.spwallet.ore_panel.inventory"), number(carried.total())),
+                        new Row(containerIcon(screen), containerLabel(font, screen), number(stored.total())));
+        Row total = new Row(Items.DIAMOND.getDefaultInstance(), Component.translatable("gui.spwallet.ore_panel.total"),
                 AmountFormat.ore(count.total()));
 
         int width = font.width(title) + COLUMN_GAP + ICON_RESERVE;
 
         for (Row row : append(rows, total)) {
-            width = Math.max(width, font.width(row.label()) + COLUMN_GAP + font.width(row.value()));
+            width = Math.max(width, ICON + ICON_GAP + font.width(row.label()) + COLUMN_GAP + font.width(row.value()) + 4);
         }
 
         width += PADDING * 2;
@@ -143,8 +150,8 @@ public final class OrePanel {
         int x = placed.x();
         int y = placed.y();
 
-        graphics.fill(x, y, x + width, y + height, EssentialColors.hudBackground());
-        graphics.renderOutline(x, y, width, height, EssentialColors.border());
+        EssentialColors.fillPanel(graphics, x, y, width, height, 4);
+        Shapes.roundedOutline(graphics, x, y, width, height, 4, EssentialColors.modalOutline());
 
         if (dragging) {
             graphics.renderOutline(x - 1, y - 1, width + 2, height + 2, EssentialColors.tabTextSelected());
@@ -160,7 +167,7 @@ public final class OrePanel {
         }
 
         top += TOTAL_GAP - ROW_GAP;
-        graphics.fill(x + PADDING, top - 3, x + width - PADDING, top - 2, EssentialColors.border());
+        graphics.fill(x + PADDING, top - 3, x + width - PADDING, top - 2, EssentialColors.modalOutline());
         drawRow(graphics, font, total, x, width, top, EssentialColors.tabTextSelected());
 
         panel = placed;
@@ -228,7 +235,26 @@ public final class OrePanel {
         }
     }
 
-    private record Row(Component label, Component value) {}
+    private record Row(ItemStack icon, Component label, Component value) {}
+
+    /**
+     * What the open container is, by its title: the game names chests, barrels and ender chests
+     * with translation keys, and a renamed one by the player's text — then it counts as a chest.
+     */
+    private static ItemStack containerIcon(Screen screen) {
+        if (screen instanceof ShulkerBoxScreen) {
+            return Items.SHULKER_BOX.getDefaultInstance();
+        }
+        if (screen.getTitle().getContents() instanceof TranslatableContents translatable) {
+            return switch (translatable.getKey()) {
+                case "container.enderchest" -> Items.ENDER_CHEST.getDefaultInstance();
+                case "container.barrel" -> Items.BARREL.getDefaultInstance();
+                case "container.chestDouble" -> Items.CHEST.getDefaultInstance();
+                default -> Items.CHEST.getDefaultInstance();
+            };
+        }
+        return Items.CHEST.getDefaultInstance();
+    }
 
     private static List<Row> append(List<Row> rows, Row row) {
         List<Row> all = new ArrayList<>(rows);
@@ -237,8 +263,12 @@ public final class OrePanel {
     }
 
     private static void drawRow(GuiGraphics graphics, Font font, Row row, int x, int width, int y, int valueColor) {
-        graphics.drawString(font, row.label(), x + PADDING, y, EssentialColors.modalText(), EssentialColors.textShadow());
-        graphics.drawString(font, row.value(), x + width - PADDING - font.width(row.value()), y,
+        // On a soft plate like the rows of the wallet, the item first, then the words.
+        Shapes.rounded(graphics, x + PADDING - 1, y - 1, width - PADDING * 2 + 2, ROW_HEIGHT + 2, 3, EssentialColors.border());
+        graphics.renderItem(row.icon(), x + PADDING, y);
+        int textY = y + (ROW_HEIGHT - 8) / 2;
+        graphics.drawString(font, row.label(), x + PADDING + ICON + ICON_GAP, textY, EssentialColors.modalText(), EssentialColors.textShadow());
+        graphics.drawString(font, row.value(), x + width - PADDING - 2 - font.width(row.value()), textY,
                 valueColor, EssentialColors.textShadow());
     }
 

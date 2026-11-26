@@ -14,6 +14,9 @@ import ru.foxanto.spwallet.gui.WalletScreen;
 /**
  * Restores the player's GUI scale when the wallet is replaced by another screen instead of being
  * closed, which bypasses {@link WalletScreen#onClose()}.
+ *
+ * <p>The settings screen restores its own scale in its {@code onClose()} and leaves it alone while
+ * one of its child screens (the sound picker, the HUD editor) is on top.
  */
 @Mixin(Minecraft.class)
 public class MinecraftMixin {

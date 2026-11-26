@@ -54,7 +54,8 @@ public class CardStorage {
         this.file = file;
         this.load();
 
-        if (DebugData.enabled() && this.cards.isEmpty()) {
+        if (DebugData.enabled() && (this.cards.isEmpty() || DebugData.showcase())) {
+            this.cards.clear();
             // Seeded into the real map rather than returned from cards(), so that selecting,
             // renaming and deleting a debug card all behave like the real thing.
             for (SPServer server : SPServer.values()) {

@@ -205,7 +205,7 @@ public final class SPWorldsApi {
     private static CompletableFuture<JsonElement> requestJson(Card card, String endpoint, String method, String body) {
         if (DebugData.enabled()) {
             ApiStatus.answered(200, 0, 0, System.currentTimeMillis());
-            return CompletableFuture.completedFuture(stubResponse(endpoint));
+            return CompletableFuture.completedFuture(stubResponse(card, endpoint));
         }
 
         return raw(card, endpoint, method, body).thenApply(SPWorldsApi::parse);
@@ -241,10 +241,10 @@ public final class SPWorldsApi {
      * Canned answers for {@link DebugData}, so the wallet can be worked on without an account and
      * without sending anything to the live API.
      */
-    private static JsonElement stubResponse(String endpoint) {
+    private static JsonElement stubResponse(Card asked, String endpoint) {
         if (endpoint.equals("card") || endpoint.equals("transactions")) {
             JsonObject json = new JsonObject();
-            json.addProperty("balance", DebugData.BALANCE);
+            json.addProperty("balance", asked == null ? DebugData.BALANCE : DebugData.balance(asked.id()));
             return json;
         }
 

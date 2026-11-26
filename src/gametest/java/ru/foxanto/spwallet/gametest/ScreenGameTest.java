@@ -1,5 +1,6 @@
 package ru.foxanto.spwallet.gametest;
 
+import io.wispforest.owo.ui.component.TextBoxComponent;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.minecraft.client.KeyMapping;
@@ -7,19 +8,26 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.options.controls.KeyBindsScreen;
 import net.minecraft.network.chat.Component;
+import org.lwjgl.glfw.GLFW;
 import ru.foxanto.spwallet.api.Card;
 import ru.foxanto.spwallet.api.Transaction;
 import ru.foxanto.spwallet.gui.AddCardScreen;
 import ru.foxanto.spwallet.gui.EssentialScreen;
 import ru.foxanto.spwallet.gui.MessageScreen;
 import ru.foxanto.spwallet.gui.WalletScreen;
+import ru.foxanto.spwallet.config.GradientScreen;
 import ru.foxanto.spwallet.config.SPWalletConfig;
+import ru.foxanto.spwallet.config.SettingsScreen;
 import ru.foxanto.spwallet.config.Theme;
+import ru.foxanto.spwallet.gui.component.SettingDropdown;
+import ru.foxanto.spwallet.gui.component.SettingSlider;
+import ru.foxanto.spwallet.gui.component.SettingSwitch;
 import ru.foxanto.spwallet.util.SPServer;
 import ru.foxanto.spwallet.util.TransferMode;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 import java.util.function.Supplier;
 
 /**
@@ -34,6 +42,7 @@ import java.util.function.Supplier;
 public class ScreenGameTest implements FabricClientGameTest {
     @Override
     public void runTest(ClientGameTestContext context) {
+        if (ru.foxanto.spwallet.util.DebugData.showcase()) return;
         SignPaymentGameTest.run();
         HangingSignGameTest.run(context);
 
@@ -46,6 +55,8 @@ public class ScreenGameTest implements FabricClientGameTest {
         openAndCheck(context, "message", () -> new MessageScreen(
                 Component.translatable("gui.spwallet.title.success"),
                 Component.translatable("gui.spwallet.description.balance")));
+
+        checkSettings(context);
 
         checkAmbiguousTarget(context);
 
@@ -103,6 +114,143 @@ public class ScreenGameTest implements FabricClientGameTest {
     }
 
     /**
+     * Every section of the settings screen builds, and its switch and slider really change the
+     * config. The sections are opened one after another, each with a screenshot to look over.
+     */
+    private static void checkSettings(ClientGameTestContext context) {
+        for (SettingsScreen.Section section : SettingsScreen.Section.values()) {
+            openAndCheck(context, "settings_" + section.name().toLowerCase(Locale.ROOT),
+                    () -> new SettingsScreen(null, section));
+        }
+
+        context.setScreen(() -> new SettingsScreen(null, SettingsScreen.Section.DISPLAY));
+        context.waitTicks(5);
+
+        boolean before = context.computeOnClient(client -> SPWalletConfig.get().hudEnabled);
+        Ui.click(context, component -> component instanceof SettingSwitch, "a switch");
+        boolean after = context.computeOnClient(client -> SPWalletConfig.get().hudEnabled);
+
+        if (before == after) {
+            throw new AssertionError("Clicking a switch did not change the setting it stands for");
+        }
+
+        context.runOnClient(client -> {
+            SPWalletConfig.get().hudEnabled = before;
+            SPWalletConfig.HANDLER.save();
+        });
+
+        checkDropdown(context);
+        checkSearch(context);
+        checkGradient(context);
+
+        // The lower half of a long section: a slider really moves, and the screenshot shows its rows.
+        context.setScreen(() -> new SettingsScreen(null, SettingsScreen.Section.BEHAVIOUR));
+        context.waitTicks(5);
+
+        double volumeBefore = context.computeOnClient(client -> SPWalletConfig.get().paymentSoundVolume);
+        Ui.click(context, component -> component instanceof SettingSlider, "a slider");
+        context.takeScreenshot("settings_slider");
+        context.getInput().pressKey(GLFW.GLFW_KEY_RIGHT);
+        context.waitTicks(5);
+
+        double volumeAfter = context.computeOnClient(client -> SPWalletConfig.get().paymentSoundVolume);
+
+        if (Math.abs(volumeBefore - volumeAfter) < 0.001) {
+            throw new AssertionError("Moving a slider did not change the setting it stands for");
+        }
+
+        context.runOnClient(client -> {
+            SPWalletConfig.get().paymentSoundVolume = (float) volumeBefore;
+            SPWalletConfig.HANDLER.save();
+        });
+
+        context.runOnClient(client -> SPWalletConfig.get().theme = Theme.LIGHT);
+        openAndCheck(context, "light_settings", () -> new SettingsScreen(null, SettingsScreen.Section.DISPLAY));
+        context.runOnClient(client -> SPWalletConfig.get().theme = Theme.DARK);
+    }
+
+    /** The value picker of an enum option really drops down and changes what it shows. */
+    private static void checkDropdown(ClientGameTestContext context) {
+        context.setScreen(() -> new SettingsScreen(null, SettingsScreen.Section.DISPLAY));
+        context.waitTicks(5);
+
+        Theme before = context.computeOnClient(client -> SPWalletConfig.get().theme);
+        Ui.click(context, component -> component instanceof SettingDropdown<?>, "a dropdown");
+        context.waitTicks(5);
+        context.takeScreenshot("settings_dropdown");
+        Ui.click(context, Ui.text(before == Theme.DARK ? "Light" : "Dark"), "a dropdown option");
+        context.waitTicks(10);
+
+        Theme after = context.computeOnClient(client -> SPWalletConfig.get().theme);
+
+        if (after == before) {
+            throw new AssertionError("Picking a value in a dropdown did not change the setting");
+        }
+
+        context.runOnClient(client -> {
+            SPWalletConfig.get().theme = Theme.DARK;
+            SPWalletConfig.HANDLER.save();
+        });
+    }
+
+    /**
+     * The search box finds an option of another section, says so when nothing matches, and Escape
+     * clears it instead of closing the screen.
+     */
+    private static void checkSearch(ClientGameTestContext context) {
+        context.setScreen(() -> new SettingsScreen(null, SettingsScreen.Section.BEHAVIOUR));
+        context.waitTicks(5);
+
+        if (Ui.exists(context, Ui.text("Theme"))) {
+            throw new AssertionError("The behaviour section should not show the theme option");
+        }
+
+        Ui.click(context, component -> component instanceof TextBoxComponent, "the search box");
+        // Upper case on purpose: the search has to fold case, whatever was typed.
+        context.getInput().typeChars("THEME");
+        context.waitTicks(5);
+
+        if (!Ui.exists(context, Ui.text("Theme"))) {
+            throw new AssertionError("Searching for 'theme' should find the theme option");
+        }
+
+        context.takeScreenshot("settings_search");
+
+        context.getInput().typeChars("zz");
+        context.waitTicks(5);
+
+        if (!Ui.exists(context, Ui.text("Nothing found. Try another word."))) {
+            throw new AssertionError("A search without matches should say so");
+        }
+
+        context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+        context.waitTicks(5);
+
+        if (Ui.exists(context, Ui.text("Theme"))) {
+            throw new AssertionError("Escape should clear the search");
+        }
+    }
+
+    /** The gradient theme paints the wallet, the settings and its editor, with every row readable. */
+    private static void checkGradient(ClientGameTestContext context) {
+        context.runOnClient(client -> SPWalletConfig.get().theme = Theme.GRADIENT);
+
+        openAndCheck(context, "settings_gradient",
+                () -> new SettingsScreen(null, SettingsScreen.Section.DISPLAY));
+        openAndCheck(context, "gradient_editor", () -> new GradientScreen(null));
+        Ui.click(context, component -> component.getClass().getSimpleName().equals("ColorSwatch"),
+                "a colour swatch");
+        context.waitTicks(5);
+        context.takeScreenshot("gradient_picker");
+        openAndCheck(context, "wallet_gradient", () -> new WalletScreen(SPServer.SP));
+
+        context.runOnClient(client -> {
+            SPWalletConfig.get().theme = Theme.DARK;
+            SPWalletConfig.HANDLER.save();
+        });
+    }
+
+    /**
      * A target that is both a card number and a possible name has to end up on the by-nickname
      * form, because a player of that name exists. {@code DebugData} answers every lookup with a
      * card list, so in a dev environment the player always exists.
@@ -147,6 +295,12 @@ public class ScreenGameTest implements FabricClientGameTest {
 
         if (problem != null) {
             throw new AssertionError("The " + name + " screen is broken: " + problem);
+        }
+
+        String rawKey = context.computeOnClient(Ui::rawKey);
+
+        if (rawKey != null) {
+            throw new AssertionError("The " + name + " screen shows the untranslated key " + rawKey);
         }
 
         context.takeScreenshot(name);

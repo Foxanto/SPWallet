@@ -69,13 +69,20 @@ public class SoundPickerScreen extends Screen {
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
         super.render(graphics, mouseX, mouseY, delta);
 
-        graphics.drawCenteredString(this.font, this.title, this.width / 2, 10, EssentialColors.screenTitle());
+        graphics.drawCenteredString(this.font, this.title, this.width / 2, 10, EssentialColors.onDimText());
         graphics.drawCenteredString(this.font, Component.translatable("gui.spwallet.description.sound_picker"),
-                this.width / 2, 22, EssentialColors.tabText());
+                this.width / 2, 22, EssentialColors.onDimMuted());
         graphics.drawCenteredString(this.font, Component.translatable("gui.spwallet.description.sound_picker_folder"),
-                this.width / 2, this.height - BOTTOM + 5, EssentialColors.tabText());
+                this.width / 2, this.height - BOTTOM + 5, EssentialColors.onDimMuted());
         graphics.drawCenteredString(this.font, Component.translatable("gui.spwallet.description.sound_picker_pack"),
-                this.width / 2, this.height - BOTTOM + 17, EssentialColors.tabText());
+                this.width / 2, this.height - BOTTOM + 17, EssentialColors.onDimMuted());
+    }
+
+    @Override
+    public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
+        // The list has no panel of its own; the veil has to match the theme, or the dark text of the
+        // light theme lands on a dark background.
+        graphics.fill(0, 0, this.width, this.height, EssentialColors.screenDim());
     }
 
     @Override
@@ -147,9 +154,9 @@ public class SoundPickerScreen extends Screen {
                 name = font.plainSubstrByWidth(name, room - font.width("…")) + "…";
             }
 
-            graphics.drawString(font, name, this.getContentX() + 2, y, EssentialColors.modalText());
+            graphics.drawString(font, name, this.getContentX() + 2, y, EssentialColors.onDimText());
             graphics.drawString(font, origin, this.getContentRight() - 2 - font.width(origin), y,
-                    EssentialColors.cardBalance());
+                    EssentialColors.onDimMuted());
         }
 
         @Override

@@ -31,12 +31,23 @@ import java.util.function.Predicate;
 public class ConnectGameTest implements FabricClientGameTest {
     @Override
     public void runTest(ClientGameTestContext context) {
+        if (ru.foxanto.spwallet.util.DebugData.showcase()) return;
         try (TestSingleplayerContext world = context.worldBuilder().create()) {
             world.getClientWorld().waitForChunksRender();
             context.runOnClient(client -> SPWalletConfig.get().sidePanelCollapsed = false);
 
             openOnCallTab(context);
             context.takeScreenshot("spwallet_connect_tab");
+
+            // Meeting place: a zone of SPTour or one's own coordinates; the list opens on a click.
+            expect(Ui.exists(context, Ui.text("Meeting place")), "the call tab should offer a meeting place");
+            Ui.click(context, component -> component instanceof io.wispforest.owo.ui.component.LabelComponent label
+                    && (label.text().getString().equals("My coordinates") || label.text().getString().equals("Спавн")), "the meeting place");
+            expect(Ui.exists(context, Ui.text("Рынок")), "the zones should be listed");
+            context.takeScreenshot("spwallet_connect_place_list");
+            Ui.click(context, Ui.text("Рынок"), "the market zone");
+            expect(Ui.exists(context, Ui.text("Рынок")) && !Ui.exists(context, Ui.text("Порт")),
+                    "the market should be picked and the list closed");
 
             clickButton(context, "Call");
             expect(context.computeOnClient(client -> find(client, component -> component instanceof LabelComponent label
@@ -58,7 +69,8 @@ public class ConnectGameTest implements FabricClientGameTest {
             // Calls on the HUD: a new one for staff, taken with the key.
             ConnectDto.CallInfo call = new ConnectDto.CallInfo("hud-call", new ConnectDto.OrgRef("debug-guides", "Гиды", "#3BA55C"),
                     new ConnectDto.Player("00000000000000000000000000000001", "Steve"), "SP", "minecraft:overworld",
-                    120, 64, -30, "Помогите с домом", "OPEN", null, null);
+                    120, 64, -30, "Помогите с домом", "OPEN", null, null,
+                    new ConnectDto.CallZone(2, "Рынок", null, 180, 70, -60));
             context.runOnClient(client -> CallHud.incoming(call));
             context.waitTicks(10);
             context.takeScreenshot("spwallet_call_hud_incoming");
@@ -94,7 +106,7 @@ public class ConnectGameTest implements FabricClientGameTest {
             context.setScreen(() -> new WalletScreen(SPServer.SP));
             context.waitTicks(10);
             double[] phone = context.computeOnClient(client -> centre(client, component ->
-                    component instanceof TransparentButton button && "📞".equals(button.text().getString())));
+                    component instanceof TransparentButton button && ru.foxanto.spwallet.gui.Icons.PHONE.equals(button.text().getString())));
             expect(phone != null, "the hidden column should leave a phone in the header");
             context.takeScreenshot("spwallet_connect_phone");
             context.getInput().setCursorPos(phone[0], phone[1]);

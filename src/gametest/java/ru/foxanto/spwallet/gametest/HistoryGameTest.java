@@ -25,6 +25,7 @@ import java.util.List;
 public class HistoryGameTest implements FabricClientGameTest {
     @Override
     public void runTest(ClientGameTestContext context) {
+        if (ru.foxanto.spwallet.util.DebugData.showcase()) return;
         checkStorage();
 
         try (TestSingleplayerContext world = context.worldBuilder().create()) {
@@ -48,7 +49,7 @@ public class HistoryGameTest implements FabricClientGameTest {
 
             context.setScreen(() -> new WalletScreen(SPServer.SP));
             context.waitTicks(10);
-            Ui.click(context, Ui.text("Log"), "the Log tab");
+            Ui.click(context, Ui.text(ru.foxanto.spwallet.gui.Icons.CLOCK), "the History tab");
             context.takeScreenshot("spwallet_wallet_history");
             context.setScreen(() -> null);
         }
