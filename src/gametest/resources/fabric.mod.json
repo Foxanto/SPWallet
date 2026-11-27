@@ -17,7 +17,6 @@
       "ru.foxanto.spwallet.gametest.TemplateGameTest",
       "ru.foxanto.spwallet.gametest.QuietGameTest",
       "ru.foxanto.spwallet.gametest.SideColumnGameTest",
-      "ru.foxanto.spwallet.gametest.ConnectGameTest",
       "ru.foxanto.spwallet.gametest.ShowcaseGameTest"
     ]
   },

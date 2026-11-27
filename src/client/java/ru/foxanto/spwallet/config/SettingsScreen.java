@@ -78,6 +78,8 @@ public class SettingsScreen extends EssentialScreen {
     private static final int CONTROL_WIDTH = 152;
 
     private static final String ISSUES_URL = "https://github.com/Foxanto/SPWallet/issues";
+    private static final String WIKI_URL = "https://sniffsniff.ru/projects/spwallet/wiki";
+    private static final String SIGNS_URL = "https://sniffsniff.ru/projects/spwallet/signs";
 
     /** The sections of the left column, in the order they are shown. */
     public enum Section {
@@ -85,8 +87,6 @@ public class SettingsScreen extends EssentialScreen {
         INCOMING("incoming", "config.spwallet.group.incoming", Icons.BELL,
                 "config.spwallet.group.incoming.description"),
         DISPLAY("display", "config.spwallet.group.display", Icons.DISPLAY, null),
-        CONNECT("connect", "config.spwallet.group.connect", Icons.PHONE,
-                "config.spwallet.group.connect.description"),
         ABOUT("about", "config.spwallet.category.about", Icons.INFO, null);
 
         private final String key;
@@ -416,15 +416,6 @@ public class SettingsScreen extends EssentialScreen {
                                 () -> config().orePanelSide, PanelSide::label,
                                 (screen, value) -> config().orePanelSide = value)))));
 
-        groups.put(Section.CONNECT, List.of(
-                new Group("gui.spwallet.settings.group.connect", Icons.PHONE, List.of(
-                        toggle("connect_enabled", Icons.PHONE, () -> config().connectEnabled,
-                                (screen, value) -> config().connectEnabled = value),
-                        toggle("connect_toasts", Icons.CHAT, () -> config().connectToasts,
-                                (screen, value) -> config().connectToasts = value),
-                        toggle("connect_sound", Icons.SOUND, () -> config().connectSound,
-                                (screen, value) -> config().connectSound = value)))));
-
         groups.put(Section.ABOUT, aboutGroups());
         return groups;
     }
@@ -438,6 +429,8 @@ public class SettingsScreen extends EssentialScreen {
                 Component.translatable("modmenu.descriptionTranslation." + SPWallet.MOD_ID), null))));
 
         List<Option> links = new ArrayList<>();
+        links.add(link(Icons.INFO, Component.translatable("gui.spwallet.settings.wiki"), WIKI_URL));
+        links.add(link(Icons.CHAT, Component.translatable("gui.spwallet.settings.signs"), SIGNS_URL));
         meta.getContact().asMap().forEach((type, url) -> links.add(link(Icons.SEND,
                 Component.translatable("config.spwallet.about.contact." + type), url)));
         links.add(link(Icons.SEND, Component.translatable("config.spwallet.about.contact.issues"), ISSUES_URL));

@@ -24,8 +24,6 @@ import net.minecraft.world.level.block.entity.SignBlockEntity;
 import ru.foxanto.spwallet.SPWallet;
 import ru.foxanto.spwallet.api.Card;
 import ru.foxanto.spwallet.commands.APICommand;
-import ru.foxanto.spwallet.connect.SPConnect;
-import ru.foxanto.spwallet.gui.overlay.CallHud;
 import ru.foxanto.spwallet.update.UpdateNotice;
 import ru.foxanto.spwallet.update.Updater;
 import ru.foxanto.spwallet.commands.AddCardCommand;
@@ -97,8 +95,6 @@ public class SPWalletClient implements ClientModInitializer {
         history = new HistoryStorage();
         templates = new TemplateStorage();
         PaymentSound.createFolder();
-        SPConnect.init();
-        CallHud.register(CATEGORY);
         UpdateNotice.register();
         Updater.checkAsync();
 
@@ -106,7 +102,6 @@ public class SPWalletClient implements ClientModInitializer {
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) -> {
             APICommand.register(dispatcher);
             AddCardCommand.register(dispatcher);
-            SPConnect.registerCommands(dispatcher);
         });
 
         openWalletKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
@@ -141,7 +136,6 @@ public class SPWalletClient implements ClientModInitializer {
         // Over the chat, since the bottom left corner the notifications start in is where it is.
         HudElementRegistry.attachElementAfter(VanillaHudElements.CHAT, SPWallet.id("incoming"),
                 IncomingNotifications::render);
-        HudElementRegistry.attachElementAfter(SPWallet.id("incoming"), SPWallet.id("calls"), CallHud::render);
         InventoryCardPanel.register();
         OrePanel.register();
 

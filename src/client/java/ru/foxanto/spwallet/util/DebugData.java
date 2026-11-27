@@ -39,7 +39,7 @@ public final class DebugData {
     private static final Map<String, Integer> SHOW_BALANCES = Map.of(
             SHOW_MAIN.id(), 1754, SHOW_SAVINGS.id(), 8730, SHOW_DONATIONS.id(), 123, SHOW_SHOP.id(), 4242);
 
-    /** Presentation shots: other cards, no calls, nothing for tests to rely on. */
+    /** Presentation shots: other cards, nothing for tests to rely on. */
     public static boolean showcase() {
         return Boolean.getBoolean("spwallet.showcase");
     }

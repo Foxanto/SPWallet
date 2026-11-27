@@ -45,13 +45,11 @@ import ru.foxanto.spwallet.gui.component.PillButton;
 import ru.foxanto.spwallet.gui.component.SkinView;
 import ru.foxanto.spwallet.gui.component.TargetPicker;
 import ru.foxanto.spwallet.gui.component.QuickList;
-import ru.foxanto.spwallet.gui.component.CallList;
 import ru.foxanto.spwallet.gui.component.TabBar;
 import ru.foxanto.spwallet.gui.component.TransparentButton;
 import ru.foxanto.spwallet.gui.overlay.IncomingNotifications;
 import ru.foxanto.spwallet.util.CardInfoCache;
 import ru.foxanto.spwallet.util.PaymentSound;
-import ru.foxanto.spwallet.util.DebugData;
 import ru.foxanto.spwallet.util.SPServer;
 import ru.foxanto.spwallet.util.TransferMode;
 
@@ -141,9 +139,6 @@ public class WalletScreen extends EssentialScreen {
 
     private UIComponent statusMark;
     private UIComponent settingsGear;
-    /** The phone in the header, which opens the call tab while the side column is hidden. */
-    private UIComponent callButton;
-    private TabBar<SideTab> sideTabs;
     private TransparentButton sideToggle;
     /** Set by the arrow, done on the next tick: the click is still going round the columns it moves. */
     private boolean sideLayoutPending;
@@ -151,9 +146,6 @@ public class WalletScreen extends EssentialScreen {
     private FlowLayout sideContent;
     private UIComponent historyBar;
     private UIComponent quickBar;
-    private UIComponent callBar;
-    private CallList callList;
-    private EssentialScrollContainer callScroll;
     private EssentialScrollContainer historyScroll;
     private EssentialScrollContainer quickScroll;
     private QuickList quickList;
@@ -171,27 +163,6 @@ public class WalletScreen extends EssentialScreen {
 
     /** Set while this screen closes itself, so the mixin does not restore the scale twice. */
     public boolean closing = false;
-
-    /**
-     * Opens the wallet with the side column shown on the call tab, as the [Оценить] button in chat
-     * asks. Off an SPWorlds server it only works while debugging, like the wallet key.
-     */
-    public static void openCallTab() {
-        SPServer server = SPServer.current();
-
-        if (server == SPServer.OTHER) {
-            if (!DebugData.enabled()) {
-                return;
-            }
-
-            server = SPServer.SP;
-        }
-
-        lastSideTab = SideTab.CALL;
-        SPWalletConfig.get().sidePanelCollapsed = false;
-        SPWalletConfig.HANDLER.save();
-        Minecraft.getInstance().setScreen(new WalletScreen(server));
-    }
 
     public WalletScreen(SPServer server) {
         this(server, null, 0, null);
@@ -276,9 +247,7 @@ public class WalletScreen extends EssentialScreen {
     private enum SideTab {
         /** Saved payments and recent receivers. */
         QUICK("quick"),
-        HISTORY("history"),
-        /** «SPConnect от SPWallet»: calling staff of an organisation. */
-        CALL("call");
+        HISTORY("history");
 
         private final String key;
 
@@ -290,7 +259,6 @@ public class WalletScreen extends EssentialScreen {
             return switch (this) {
                 case QUICK -> Icons.PERSON;
                 case HISTORY -> Icons.CLOCK;
-                case CALL -> Icons.PHONE;
             };
         }
 
@@ -471,15 +439,9 @@ public class WalletScreen extends EssentialScreen {
         this.quickScroll = new EssentialScrollContainer(
                 ScrollContainer.ScrollDirection.VERTICAL, Sizing.fill(100), Sizing.fill(100), this.quickList);
 
-        this.callList = new CallList();
-        this.callScroll = new EssentialScrollContainer(
-                ScrollContainer.ScrollDirection.VERTICAL, Sizing.fill(100), Sizing.fill(100), this.callList);
-
         // In a small window only the icons fit, with the name in a tooltip.
         boolean iconTabs = this.width < 560;
-        // Presentation shots show the wallet on its own, without SPConnect's call tab.
-        List<SideTab> tabs = DebugData.showcase() ? List.of(SideTab.QUICK, SideTab.HISTORY) : List.of(SideTab.values());
-        TabBar<SideTab> sideTabs = new TabBar<>(tabs, this.sideTab,
+        TabBar<SideTab> sideTabs = new TabBar<>(List.of(SideTab.values()), this.sideTab,
                 tab -> iconTabs ? Component.literal(tab.icon()) : tab.label(),
                 iconTabs ? SideTab::title : null,
                 EssentialColors.onDimMuted(), EssentialColors.onDimText(), EssentialColors.onDimSelected(),
@@ -490,7 +452,6 @@ public class WalletScreen extends EssentialScreen {
         });
         sideTabs.gap(10);
         sideTabs.margins(Insets.of(0, 5, 6, 0));
-        this.sideTabs = sideTabs;
 
         TabBar<HistoryFilter> historyTabs = new TabBar<>(List.of(HistoryFilter.values()), this.historyFilter,
                 HistoryFilter::label, selected -> {
@@ -503,10 +464,6 @@ public class WalletScreen extends EssentialScreen {
                 .child(this.clearHistoryButton(rootComponent));
         this.quickBar = UIContainers.horizontalFlow(Sizing.fill(100), Sizing.content())
                 .child(this.saveTemplateButton(rootComponent));
-        this.callBar = UIContainers.horizontalFlow(Sizing.fill(100), Sizing.content())
-                .child(UIComponents.label(Component.translatable("gui.spwallet.connect.bar"))
-                        .color(Color.ofArgb(EssentialColors.tabText()))
-                        .shadow(EssentialColors.textShadow()));
         this.sideBar = UIContainers.horizontalFlow(Sizing.fill(100), Sizing.content());
         this.sideBar.margins(Insets.of(8, 6, 8, 8));
         this.sideContent = UIContainers.verticalFlow(Sizing.fill(100), Sizing.expand());
@@ -519,7 +476,6 @@ public class WalletScreen extends EssentialScreen {
 
         this.statusMark = this.apiStatusMark();
         this.settingsGear = this.settingsButton();
-        this.callButton = this.callButton();
         this.sideToggle = this.sideToggleButton();
 
         // --- The cards: a stack of bank cards, the selected one standing out, and the refresh button.
@@ -545,7 +501,6 @@ public class WalletScreen extends EssentialScreen {
         // panels there is no room for them in a small window, and the top is taken by the tabs.
         FlowLayout toolbar = UIContainers.horizontalFlow(Sizing.content(), Sizing.content());
         toolbar.child(this.doNotDisturbButton())
-                .child(this.callButton)
                 .child(this.statusMark)
                 .child(this.settingsGear)
                 .child(this.sideToggle)
@@ -733,19 +688,13 @@ public class WalletScreen extends EssentialScreen {
     }
 
     /**
-     * Shows or hides the side panel as {@link SPWalletConfig#sidePanelCollapsed} says; while it is
-     * hidden, the phone in the header stands in for its call tab.
+     * Shows or hides the side panel as {@link SPWalletConfig#sidePanelCollapsed} says.
      */
     private void layOutSideColumn() {
         boolean collapsed = SPWalletConfig.get().sidePanelCollapsed;
         detach(this.sideColumn);
         if (!collapsed) {
             this.mainRow.child(this.sideColumn);
-        }
-
-        this.callButton.positioning(Positioning.layout());
-        if (this.callButton instanceof TransparentButton phone) {
-            phone.text(Component.literal(collapsed ? Icons.PHONE : ""));
         }
 
         this.sideToggle.text(Component.literal(collapsed ? Icons.LEFT : Icons.RIGHT));
@@ -785,10 +734,6 @@ public class WalletScreen extends EssentialScreen {
         if (this.sideTab == SideTab.QUICK) {
             this.sideBar.child(this.quickBar);
             this.sideContent.child(this.quickScroll);
-        } else if (this.sideTab == SideTab.CALL) {
-            this.sideBar.child(this.callBar);
-            this.sideContent.child(this.callScroll);
-            this.callList.show();
         } else {
             this.sideBar.child(this.historyBar);
             this.sideContent.child(this.historyScroll);
@@ -1084,28 +1029,6 @@ public class WalletScreen extends EssentialScreen {
 
         button.shadow(EssentialColors.textShadow());
         button.tooltip(Component.translatable("gui.spwallet.button.settings"));
-
-        return button;
-    }
-
-    /**
-     * The phone left of the status dot while the side column is hidden: shows the column again,
-     * open on the call tab.
-     */
-    private UIComponent callButton() {
-        TransparentButton button = new TransparentButton(Component.literal(Icons.PHONE),
-                EssentialColors.tabText(),
-                EssentialColors.tabTextHovered(),
-                EssentialColors.tabTextHovered(),
-                pressed -> {
-                    SPWalletConfig.get().sidePanelCollapsed = false;
-                    SPWalletConfig.HANDLER.save();
-                    this.sideTabs.select(SideTab.CALL);
-                    this.sideLayoutPending = true;
-                });
-
-        button.shadow(EssentialColors.textShadow());
-        button.tooltip(Component.translatable("gui.spwallet.button.call"));
 
         return button;
     }

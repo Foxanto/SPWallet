@@ -118,22 +118,6 @@ public class SPWalletConfig {
     @SerialEntry
     public boolean autoUpdate = true;
 
-    /** «SPConnect от SPWallet»: получать вызовы организаций, где игрок сотрудник. */
-    @SerialEntry
-    public boolean connectEnabled = true;
-
-    /** Сайт SPConnect. Кошелёк отправляет туда только ник, сервер, координаты и сообщение вызова. */
-    @SerialEntry
-    public String connectApiUrl = "https://connector.spm.sniffsniff.ru";
-
-    /** Всплывающее уведомление о новом вызове. */
-    @SerialEntry
-    public boolean connectToasts = true;
-
-    /** Звук нового вызова. */
-    @SerialEntry
-    public boolean connectSound = true;
-
     /** Which palette the mod's screens and panels are drawn in. */
     @SerialEntry
     public Theme theme = Theme.DARK;

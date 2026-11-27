@@ -20,15 +20,6 @@
     },
     {
       "type": "bitmap",
-      "file": "spwallet:icon/call.png",
-      "height": 9,
-      "ascent": 8,
-      "chars": [
-        "\uD83D\uDCDE"
-      ]
-    },
-    {
-      "type": "bitmap",
       "file": "spwallet:icon/bell.png",
       "height": 9,
       "ascent": 8,
@@ -115,15 +106,6 @@
       "ascent": 8,
       "chars": [
         "\uE109"
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "spwallet:icon/phone.png",
-      "height": 9,
-      "ascent": 8,
-      "chars": [
-        "\uE10A"
       ]
     },
     {

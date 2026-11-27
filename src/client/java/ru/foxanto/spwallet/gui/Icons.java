@@ -19,7 +19,6 @@ public final class Icons {
     public static final String COPY = "\uE107";
     public static final String PERSON = "\uE108";
     public static final String CLOCK = "\uE109";
-    public static final String PHONE = "\uE10A";
     public static final String LEFT = "\uE10B";
     public static final String RIGHT = "\uE10C";
     public static final String PLUS = "\uE10D";
