@@ -4,7 +4,7 @@ plugins {
 }
 
 // The Minecraft version rides along as semver build metadata, the way Fabric API and owo name their
-// releases: spwallet-1.0.0+1.21.11.jar. It lands in fabric.mod.json too, so a player can tell at a
+// releases: spworldspay-1.0.0+1.21.11.jar. It lands in fabric.mod.json too, so a player can tell at a
 // glance which game version a jar is for.
 version = "${project.mod_version}+${project.minecraft_version}"
 group = project.maven_group
@@ -17,7 +17,7 @@ loom {
     splitEnvironmentSourceSets()
 
     mods {
-        "spwallet" {
+        "spworldspay" {
             sourceSet sourceSets.main
             sourceSet sourceSets.client
         }
@@ -27,7 +27,7 @@ loom {
 fabricApi {
     configureTests {
         createSourceSet = true
-        modId = "spwallet-test"
+        modId = "spworldspay-test"
         enableGameTests = false
         enableClientGameTests = true
         eula = true
@@ -40,7 +40,7 @@ loom.runs.named("clientGameTest") {
     vmArgs "-Xmx1536M"
     // ./gradlew runClientGameTest -Pshowcase: presentation shots instead of the tests.
     if (project.hasProperty("showcase")) {
-        vmArgs "-Dspwallet.showcase=true"
+        vmArgs "-Dspworldspay.showcase=true"
     }
 }
 

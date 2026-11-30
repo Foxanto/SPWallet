@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "id": "spwallet",
+  "id": "spworldspay",
   "version": "${version}",
-  "name": "SPWallet",
-  "description": "SPWallet - удобная платёжная система для игроков СП/СПм #SPWallet",
+  "name": "SPWorlds Pay",
+  "description": "SPWorlds Pay - удобная платёжная система для игроков СП/СПм #SPWP",
   "authors": [
     {
       "name": "Foxanto (Developer)",
@@ -14,26 +14,26 @@
     "DaPoT22 (Idea generator)"
   ],
   "contributors": [
-    "Furrc (SPWorlds Pay, the mod SPWallet continues)",
-    "MeiNanziiii (SPWorlds Pay, the mod SPWallet continues)"
+    "Неизвестный автор (имя не указывается по просьбе автора)"
   ],
   "contact": {
-    "sources": "https://github.com/Foxanto/SPWallet"
+    "sources": "https://github.com/SniffSniff-Studio/SPWorld-Pay",
+    "modrinth": "https://modrinth.com/mod/spwp"
   },
   "license": "MIT",
-  "icon": "assets/spwallet/icon.png",
+  "icon": "assets/spworldspay/icon.png",
   "environment": "client",
   "entrypoints": {
     "client": [
-      "ru.foxanto.spwallet.client.SPWalletClient"
+      "ru.foxanto.spworldspay.client.SPWorldsPayClient"
     ],
     "modmenu": [
-      "ru.foxanto.spwallet.config.ModMenuIntegration"
+      "ru.foxanto.spworldspay.config.ModMenuIntegration"
     ]
   },
   "mixins": [
     {
-      "config": "spwallet.client.mixins.json",
+      "config": "spworldspay.client.mixins.json",
       "environment": "client"
     }
   ],

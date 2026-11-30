@@ -2,7 +2,7 @@
   "providers": [
     {
       "type": "bitmap",
-      "file": "spwallet:icon/delete.png",
+      "file": "spworldspay:icon/delete.png",
       "height": 9,
       "ascent": 8,
       "chars": [
@@ -11,7 +11,7 @@
     },
     {
       "type": "bitmap",
-      "file": "spwallet:icon/save.png",
+      "file": "spworldspay:icon/save.png",
       "height": 9,
       "ascent": 8,
       "chars": [
@@ -20,7 +20,7 @@
     },
     {
       "type": "bitmap",
-      "file": "spwallet:icon/bell.png",
+      "file": "spworldspay:icon/bell.png",
       "height": 9,
       "ascent": 8,
       "chars": [
@@ -29,7 +29,7 @@
     },
     {
       "type": "bitmap",
-      "file": "spwallet:icon/bell_off.png",
+      "file": "spworldspay:icon/bell_off.png",
       "height": 9,
       "ascent": 8,
       "chars": [
@@ -38,7 +38,7 @@
     },
     {
       "type": "bitmap",
-      "file": "spwallet:icon/gear.png",
+      "file": "spworldspay:icon/gear.png",
       "height": 9,
       "ascent": 8,
       "chars": [
@@ -47,7 +47,7 @@
     },
     {
       "type": "bitmap",
-      "file": "spwallet:icon/refresh.png",
+      "file": "spworldspay:icon/refresh.png",
       "height": 9,
       "ascent": 8,
       "chars": [
@@ -56,7 +56,7 @@
     },
     {
       "type": "bitmap",
-      "file": "spwallet:icon/send.png",
+      "file": "spworldspay:icon/send.png",
       "height": 9,
       "ascent": 8,
       "chars": [
@@ -65,7 +65,7 @@
     },
     {
       "type": "bitmap",
-      "file": "spwallet:icon/star.png",
+      "file": "spworldspay:icon/star.png",
       "height": 9,
       "ascent": 8,
       "chars": [
@@ -74,7 +74,7 @@
     },
     {
       "type": "bitmap",
-      "file": "spwallet:icon/star_off.png",
+      "file": "spworldspay:icon/star_off.png",
       "height": 9,
       "ascent": 8,
       "chars": [
@@ -83,7 +83,7 @@
     },
     {
       "type": "bitmap",
-      "file": "spwallet:icon/copy.png",
+      "file": "spworldspay:icon/copy.png",
       "height": 9,
       "ascent": 8,
       "chars": [
@@ -92,7 +92,7 @@
     },
     {
       "type": "bitmap",
-      "file": "spwallet:icon/person.png",
+      "file": "spworldspay:icon/person.png",
       "height": 9,
       "ascent": 8,
       "chars": [
@@ -101,7 +101,7 @@
     },
     {
       "type": "bitmap",
-      "file": "spwallet:icon/clock.png",
+      "file": "spworldspay:icon/clock.png",
       "height": 9,
       "ascent": 8,
       "chars": [
@@ -110,7 +110,7 @@
     },
     {
       "type": "bitmap",
-      "file": "spwallet:icon/left.png",
+      "file": "spworldspay:icon/left.png",
       "height": 9,
       "ascent": 8,
       "chars": [
@@ -119,7 +119,7 @@
     },
     {
       "type": "bitmap",
-      "file": "spwallet:icon/right.png",
+      "file": "spworldspay:icon/right.png",
       "height": 9,
       "ascent": 8,
       "chars": [
@@ -128,7 +128,7 @@
     },
     {
       "type": "bitmap",
-      "file": "spwallet:icon/plus.png",
+      "file": "spworldspay:icon/plus.png",
       "height": 9,
       "ascent": 8,
       "chars": [
@@ -137,7 +137,7 @@
     },
     {
       "type": "bitmap",
-      "file": "spwallet:icon/trash.png",
+      "file": "spworldspay:icon/trash.png",
       "height": 9,
       "ascent": 8,
       "chars": [
@@ -146,7 +146,7 @@
     },
     {
       "type": "bitmap",
-      "file": "spwallet:icon/display.png",
+      "file": "spworldspay:icon/display.png",
       "height": 9,
       "ascent": 8,
       "chars": [
@@ -155,7 +155,7 @@
     },
     {
       "type": "bitmap",
-      "file": "spwallet:icon/info.png",
+      "file": "spworldspay:icon/info.png",
       "height": 9,
       "ascent": 8,
       "chars": [
@@ -164,7 +164,7 @@
     },
     {
       "type": "bitmap",
-      "file": "spwallet:icon/card.png",
+      "file": "spworldspay:icon/card.png",
       "height": 9,
       "ascent": 8,
       "chars": [
@@ -173,7 +173,7 @@
     },
     {
       "type": "bitmap",
-      "file": "spwallet:icon/sound.png",
+      "file": "spworldspay:icon/sound.png",
       "height": 9,
       "ascent": 8,
       "chars": [
@@ -182,7 +182,7 @@
     },
     {
       "type": "bitmap",
-      "file": "spwallet:icon/wallet.png",
+      "file": "spworldspay:icon/wallet.png",
       "height": 9,
       "ascent": 8,
       "chars": [
@@ -191,7 +191,7 @@
     },
     {
       "type": "bitmap",
-      "file": "spwallet:icon/chat.png",
+      "file": "spworldspay:icon/chat.png",
       "height": 9,
       "ascent": 8,
       "chars": [
@@ -200,7 +200,7 @@
     },
     {
       "type": "bitmap",
-      "file": "spwallet:icon/moon.png",
+      "file": "spworldspay:icon/moon.png",
       "height": 9,
       "ascent": 8,
       "chars": [
@@ -209,7 +209,7 @@
     },
     {
       "type": "bitmap",
-      "file": "spwallet:icon/chest.png",
+      "file": "spworldspay:icon/chest.png",
       "height": 9,
       "ascent": 8,
       "chars": [
@@ -218,7 +218,7 @@
     },
     {
       "type": "bitmap",
-      "file": "spwallet:icon/ore.png",
+      "file": "spworldspay:icon/ore.png",
       "height": 9,
       "ascent": 8,
       "chars": [
@@ -227,7 +227,7 @@
     },
     {
       "type": "bitmap",
-      "file": "spwallet:icon/palette.png",
+      "file": "spworldspay:icon/palette.png",
       "height": 9,
       "ascent": 8,
       "chars": [
@@ -236,7 +236,7 @@
     },
     {
       "type": "bitmap",
-      "file": "spwallet:icon/search.png",
+      "file": "spworldspay:icon/search.png",
       "height": 9,
       "ascent": 8,
       "chars": [
@@ -245,7 +245,7 @@
     },
     {
       "type": "bitmap",
-      "file": "spwallet:icon/chevron_down.png",
+      "file": "spworldspay:icon/chevron_down.png",
       "height": 9,
       "ascent": 8,
       "chars": [
@@ -254,7 +254,7 @@
     },
     {
       "type": "bitmap",
-      "file": "spwallet:icon/qr.png",
+      "file": "spworldspay:icon/qr.png",
       "height": 9,
       "ascent": 8,
       "chars": [
@@ -263,7 +263,7 @@
     },
     {
       "type": "bitmap",
-      "file": "spwallet:icon/check.png",
+      "file": "spworldspay:icon/check.png",
       "height": 9,
       "ascent": 8,
       "chars": [
@@ -272,7 +272,7 @@
     },
     {
       "type": "bitmap",
-      "file": "spwallet:icon/close.png",
+      "file": "spworldspay:icon/close.png",
       "height": 9,
       "ascent": 8,
       "chars": [

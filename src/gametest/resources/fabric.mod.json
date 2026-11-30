@@ -1,27 +1,27 @@
 {
   "schemaVersion": 1,
-  "id": "spwallet-test",
+  "id": "spworldspay-test",
   "version": "1.0.0",
-  "name": "SPWallet Test",
-  "description": "Client game tests for SPWallet. Not shipped.",
+  "name": "SPWorlds Pay Test",
+  "description": "Client game tests for SPWorlds Pay. Not shipped.",
   "environment": "client",
   "entrypoints": {
     "fabric-client-gametest": [
-      "ru.foxanto.spwallet.gametest.ScreenGameTest",
-      "ru.foxanto.spwallet.gametest.OverlayGameTest",
-      "ru.foxanto.spwallet.gametest.SoundGameTest",
-      "ru.foxanto.spwallet.gametest.OreCounterGameTest",
-      "ru.foxanto.spwallet.gametest.ApiStatusGameTest",
-      "ru.foxanto.spwallet.gametest.AmountGameTest",
-      "ru.foxanto.spwallet.gametest.HistoryGameTest",
-      "ru.foxanto.spwallet.gametest.TemplateGameTest",
-      "ru.foxanto.spwallet.gametest.QuietGameTest",
-      "ru.foxanto.spwallet.gametest.SideColumnGameTest",
-      "ru.foxanto.spwallet.gametest.ShowcaseGameTest"
+      "ru.foxanto.spworldspay.gametest.ScreenGameTest",
+      "ru.foxanto.spworldspay.gametest.OverlayGameTest",
+      "ru.foxanto.spworldspay.gametest.SoundGameTest",
+      "ru.foxanto.spworldspay.gametest.OreCounterGameTest",
+      "ru.foxanto.spworldspay.gametest.ApiStatusGameTest",
+      "ru.foxanto.spworldspay.gametest.AmountGameTest",
+      "ru.foxanto.spworldspay.gametest.HistoryGameTest",
+      "ru.foxanto.spworldspay.gametest.TemplateGameTest",
+      "ru.foxanto.spworldspay.gametest.QuietGameTest",
+      "ru.foxanto.spworldspay.gametest.SideColumnGameTest",
+      "ru.foxanto.spworldspay.gametest.ShowcaseGameTest"
     ]
   },
   "depends": {
-    "spwallet": "*",
+    "spworldspay": "*",
     "fabric-client-gametest-api-v1": "*"
   }
 }

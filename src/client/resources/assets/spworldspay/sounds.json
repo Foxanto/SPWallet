@@ -1,0 +1,23 @@
+{
+  "payment_success": {
+    "subtitle": "subtitles.spworldspay.payment_success",
+    "sounds": [
+      "spworldspay:payment_success"
+    ]
+  },
+  "notification": {
+    "subtitle": "subtitles.spworldspay.notification",
+    "sounds": [
+      "spworldspay:notification"
+    ]
+  },
+  "custom": {
+    "subtitle": "subtitles.spworldspay.payment_success",
+    "sounds": [
+      {
+        "name": "fabric-sound-api-v1:empty",
+        "stream": true
+      }
+    ]
+  }
+}
